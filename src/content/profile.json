@@ -1,0 +1,79 @@
+{
+  "name": "Arsum Javaid",
+  "headline": "AI/ML Engineer",
+  "tagline": "I ship production LLM systems with rigorous evals.",
+  "location": "New Delhi, India",
+  "availability": {
+    "open": true,
+    "label": "Open to roles · Remote, on-site or relocation"
+  },
+  "email": "arsum.mech@gmail.com",
+  "resumeUrl": "",
+  "about": "I'm an AI/ML engineer focused on taking language models from notebook to production: retrieval pipelines, fine-tuning, agents, and the evaluation harnesses that tell you whether any of it actually works. I care about measurable results — accuracy you can reproduce, latency you can defend, and cost you can explain.\n\nI'm based in New Delhi and open to remote roles, on-site work, and relocation anywhere.",
+  "socials": {
+    "github": "https://github.com/arsumjavaid-cs",
+    "huggingface": "https://huggingface.co/arsumjavaid",
+    "kaggle": "https://www.kaggle.com/arsumjavaid",
+    "linkedin": "https://www.linkedin.com/in/arsumjavaid/",
+    "medium": "https://medium.com/@arsum.mech",
+    "x": "",
+    "scholar": ""
+  },
+  "mediumFeed": "https://medium.com/feed/@arsum.mech",
+  "skills": [
+    {
+      "group": "LLMs & Agents",
+      "items": [
+        { "name": "Prompt engineering", "learning": false },
+        { "name": "Tool use / function calling", "learning": true },
+        { "name": "Agent frameworks", "learning": true },
+        { "name": "Structured outputs", "learning": true }
+      ]
+    },
+    {
+      "group": "Retrieval (RAG)",
+      "items": [
+        { "name": "Chunking strategies", "learning": true },
+        { "name": "Embeddings", "learning": true },
+        { "name": "Hybrid search + rerankers", "learning": true },
+        { "name": "Vector databases", "learning": true }
+      ]
+    },
+    {
+      "group": "Fine-tuning",
+      "items": [
+        { "name": "LoRA / QLoRA", "learning": true },
+        { "name": "DPO / preference tuning", "learning": true },
+        { "name": "Hugging Face Transformers", "learning": true },
+        { "name": "PEFT / TRL", "learning": true }
+      ]
+    },
+    {
+      "group": "Evaluation",
+      "items": [
+        { "name": "Eval harness design", "learning": true },
+        { "name": "LLM-as-judge", "learning": true },
+        { "name": "Benchmarks (F1, pass@k)", "learning": true },
+        { "name": "Latency & cost profiling", "learning": true }
+      ]
+    },
+    {
+      "group": "Inference & MLOps",
+      "items": [
+        { "name": "FastAPI", "learning": true },
+        { "name": "vLLM", "learning": true },
+        { "name": "Quantization", "learning": true },
+        { "name": "Docker", "learning": true }
+      ]
+    },
+    {
+      "group": "Foundations",
+      "items": [
+        { "name": "Python", "learning": false },
+        { "name": "PyTorch", "learning": true },
+        { "name": "scikit-learn", "learning": false },
+        { "name": "NumPy / pandas", "learning": false }
+      ]
+    }
+  ]
+}

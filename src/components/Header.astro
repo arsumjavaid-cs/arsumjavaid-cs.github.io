@@ -1,0 +1,139 @@
+---
+import { NAV } from '../lib/site';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  resumeUrl?: string;
+}
+const { resumeUrl } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header sticky top-0 z-40 border-b border-transparent" data-header>
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a
+      href="/"
+      class="text-fg group inline-flex items-center gap-2.5 rounded-md font-semibold tracking-tight no-underline"
+    >
+      <span
+        class="border-line bg-surface text-accent metric grid size-8 place-items-center rounded-md border text-[0.8125rem] font-semibold transition-colors group-hover:border-current"
+        aria-hidden="true">AJ</span
+      >
+      <span class="sr-only sm:not-sr-only">Arsum Javaid</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  'rounded-md px-3 py-2 text-[0.9375rem] no-underline transition-colors',
+                  isActive(item.href) ? 'text-fg font-medium' : 'text-muted hover:text-fg',
+                ]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      {
+        resumeUrl ? (
+          <a href={resumeUrl} class="btn btn-ghost hidden !min-h-9 !px-3 !py-1.5 text-sm sm:inline-flex" download>
+            <Icon name="download" size={16} />
+            Résumé
+          </a>
+        ) : null
+      }
+      <ThemeToggle />
+      <button
+        type="button"
+        class="text-muted hover:text-fg hover:bg-surface-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-md md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+        data-menu-button
+      >
+        <span data-icon-open><Icon name="menu" size={20} /></span>
+        <span data-icon-close hidden><Icon name="x" size={20} /></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" aria-label="Mobile" class="border-line bg-bg border-t md:hidden" hidden data-mobile-nav>
+    <ul class="container-page flex flex-col py-2">
+      {
+        NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                'block rounded-md px-2 py-3 text-base no-underline',
+                isActive(item.href) ? 'text-fg font-medium' : 'text-muted',
+              ]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      {
+        resumeUrl && (
+          <li>
+            <a href={resumeUrl} class="text-accent block px-2 py-3 text-base no-underline" download>
+              Download résumé
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    background: var(--header-bg);
+    backdrop-filter: saturate(160%) blur(10px);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    transition: border-color 200ms ease;
+  }
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--border);
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const nav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    if (!btn || !nav) return;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    nav.hidden = !open;
+    btn.querySelector<HTMLElement>('[data-icon-open]')!.hidden = open;
+    btn.querySelector<HTMLElement>('[data-icon-close]')!.hidden = !open;
+  };
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      btn.focus();
+    }
+  });
+</script>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CertificateCard from '../components/CertificateCard.astro';
+import { getCertificates, getProfile } from '../lib/site';
+
+const certs = await getCertificates();
+const profile = await getProfile();
+---
+
+<BaseLayout title="Certificates" description={`Certificates and credentials earned by ${profile.name} in machine learning and AI engineering.`}>
+  <section class="container-page pt-14 pb-8 md:pt-20">
+    <p class="eyebrow mb-3">Credentials</p>
+    <h1 class="text-[2.4375rem] font-semibold md:text-[3rem]">Certificates</h1>
+    <p class="text-muted mt-4 max-w-2xl text-lg">Courses and credentials, each linked to its verification page where available.</p>
+  </section>
+  <section class="container-page pb-12">
+    {
+      certs.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {certs.map((c) => (
+            <CertificateCard cert={c} />
+          ))}
+        </div>
+      ) : (
+        <div class="card text-muted p-8 text-center">
+          <p class="text-fg font-medium">Certificates will be listed here soon.</p>
+          {profile.socials.linkedin && (
+            <p class="mt-2 text-sm">
+              See{' '}
+              <a class="link" href={profile.socials.linkedin} target="_blank" rel="noopener">
+                LinkedIn
+              </a>{' '}
+              in the meantime.
+            </p>
+          )}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

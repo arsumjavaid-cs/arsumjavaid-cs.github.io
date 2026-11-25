@@ -1,0 +1,33 @@
+---
+import { getProfile, SOCIAL_LABELS } from '../lib/site';
+import Icon from './Icon.astro';
+
+const profile = await getProfile();
+const socials = Object.entries(profile.socials).filter(([, url]) => Boolean(url)) as [string, string][];
+const year = new Date().getFullYear();
+---
+
+<footer class="border-line mt-24 border-t">
+  <div class="container-page flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
+    <div class="text-muted text-sm">
+      <p>© {year} {profile.name}. Built with Astro, hosted on GitHub Pages.</p>
+    </div>
+    <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      {
+        socials.map(([key, url]) => (
+          <li>
+            <a href={url} class="text-muted hover:text-fg inline-flex items-center gap-1 py-1 no-underline" rel="me noopener" target="_blank">
+              {SOCIAL_LABELS[key] ?? key}
+              <Icon name="arrow-up-right" size={14} />
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="/rss.xml" class="text-muted hover:text-fg inline-flex items-center gap-1 py-1 no-underline">
+          <Icon name="rss" size={14} /> RSS
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>

@@ -1,0 +1,121 @@
+---
+/**
+ * Baseline-vs-result bar chart rendered to static SVG at build time (zero JS).
+ * Value labels are drawn on every bar so colour is never the only signal,
+ * and a visually-hidden table carries the same data for screen readers.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { formatMetric } from '../lib/site';
+
+interface Props {
+  metrics: CollectionEntry<'projects'>['data']['metrics'];
+  title?: string;
+}
+const { metrics, title = 'Evaluation results' } = Astro.props;
+const rows = metrics.filter((m) => m.baseline !== undefined);
+const singles = metrics.filter((m) => m.baseline === undefined);
+
+// Labels sit above the bars so the chart stays readable on narrow screens.
+const rowH = 64;
+const W = 640;
+const barH = 14;
+const H = rows.length * rowH + 8;
+
+function deltaText(m: (typeof rows)[number]) {
+  const b = m.baseline!;
+  if (b === 0) return '';
+  const pct = ((m.value - b) / Math.abs(b)) * 100;
+  const improved = m.higherIsBetter ? pct > 0 : pct < 0;
+  const sign = pct > 0 ? '+' : '';
+  return `${sign}${pct.toFixed(1)}% · ${improved ? 'better' : 'worse'}`;
+}
+---
+
+{
+  (rows.length > 0 || singles.length > 0) && (
+    <figure class="not-prose my-10" data-reveal>
+      {singles.length > 0 && (
+        <dl class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {singles.map((m) => (
+            <div class="card p-4">
+              <dt class="text-muted text-xs">{m.label}</dt>
+              <dd class="metric text-fg mt-1 text-xl font-semibold">{formatMetric(m.value, m.unit)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {rows.length > 0 && (
+        <div class="card p-5">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm font-medium">{title}</p>
+            <ul class="text-muted flex gap-4 text-xs" aria-hidden="true">
+              <li class="inline-flex items-center gap-1.5">
+                <span class="inline-block h-2.5 w-4 rounded-sm" style="background: var(--chart-baseline)" />
+                Baseline
+              </li>
+              <li class="inline-flex items-center gap-1.5">
+                <span class="bg-accent inline-block h-2.5 w-4 rounded-sm" />
+                Result
+              </li>
+            </ul>
+          </div>
+          <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full overflow-visible" role="img" aria-labelledby="metric-chart-desc">
+            <desc id="metric-chart-desc">
+              {rows.map((m) => `${m.label}: ${formatMetric(m.value, m.unit)} versus ${m.baselineLabel} ${formatMetric(m.baseline!, m.unit)}.`).join(' ')}
+            </desc>
+            {rows.map((m, i) => {
+              const max = Math.max(m.value, m.baseline!) * 1.15 || 1;
+              const scale = (v: number) => Math.max(2, ((W - 110) * v) / max);
+              const y = i * rowH;
+              return (
+                <g transform={`translate(0 ${y})`}>
+                  <text x="0" y="12" class="chart-label">{m.label}</text>
+                  <text x={W} y="12" text-anchor="end" class="chart-delta">{deltaText(m)}</text>
+                  <rect x="0" y="20" width={scale(m.baseline!)} height={barH} rx="3" fill="var(--chart-baseline)" />
+                  <text x={scale(m.baseline!) + 8} y={20 + barH - 3} class="chart-value">
+                    {formatMetric(m.baseline!, m.unit)}
+                  </text>
+                  <rect x="0" y={20 + barH + 4} width={scale(m.value)} height={barH} rx="3" fill="var(--accent)" />
+                  <text x={scale(m.value) + 8} y={20 + barH * 2 + 1} class="chart-value strong">
+                    {formatMetric(m.value, m.unit)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <table class="sr-only">
+            <caption>{title}</caption>
+            <thead>
+              <tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Result</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((m) => (
+                <tr><th scope="row">{m.label}</th><td>{formatMetric(m.baseline!, m.unit)}</td><td>{formatMetric(m.value, m.unit)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </figure>
+  )
+}
+
+<style>
+  .chart-label {
+    font: 500 13px var(--font-sans);
+    fill: var(--text);
+  }
+  .chart-delta {
+    font: 500 12px var(--font-mono);
+    fill: var(--text-muted);
+  }
+  .chart-value {
+    font: 400 12px var(--font-mono);
+    fill: var(--text-muted);
+  }
+  .chart-value.strong {
+    font-weight: 600;
+    fill: var(--text);
+  }
+</style>

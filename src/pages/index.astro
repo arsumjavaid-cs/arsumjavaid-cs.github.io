@@ -1,0 +1,227 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroGraph from '../components/HeroGraph.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CertificateCard from '../components/CertificateCard.astro';
+import PostItem from '../components/PostItem.astro';
+import { getProfile, getProjects, getPosts, getCertificates, SOCIAL_LABELS, readingTime } from '../lib/site';
+import { getMediumPosts } from '../lib/medium';
+import portrait from '../assets/profile/arsum.webp';
+
+const profile = await getProfile();
+const projects = await getProjects();
+const featured = (projects.filter((p) => p.data.featured).length ? projects.filter((p) => p.data.featured) : projects).slice(0, 4);
+const certs = (await getCertificates()).slice(0, 4);
+const localPosts = (await getPosts()).map((p) => ({
+  title: p.data.title,
+  href: `/blog/${p.id}/`,
+  date: p.data.pubDate,
+  description: p.data.description,
+  minutes: readingTime(p.body),
+  external: undefined as string | undefined,
+}));
+const medium = (await getMediumPosts(profile.mediumFeed)).map((p) => ({
+  title: p.title,
+  href: p.url,
+  date: p.pubDate,
+  description: undefined,
+  minutes: undefined,
+  external: p.source as string | undefined,
+}));
+const posts = [...localPosts, ...medium].sort((a, b) => +b.date - +a.date).slice(0, 3);
+const socials = Object.entries(profile.socials).filter(([, url]) => Boolean(url)) as [string, string][];
+---
+
+<BaseLayout>
+  <!-- HERO -->
+  <section class="container-page grid items-center gap-12 pt-14 pb-20 md:grid-cols-[1.15fr_1fr] md:pt-24 md:pb-16">
+    <div>
+      <div class="mb-6 flex items-center gap-3">
+        <Image
+          src={portrait}
+          alt={`Portrait of ${profile.name}`}
+          width={56}
+          height={56}
+          densities={[1, 2]}
+          class="border-line size-14 rounded-full border object-cover"
+          loading="eager"
+        />
+        {
+          profile.availability.open && (
+            <span class="chip !text-fg !whitespace-normal !leading-snug">
+              <span class="relative flex size-2 shrink-0">
+                <span class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-50 motion-reduce:hidden" />
+                <span class="bg-success relative inline-flex size-2 rounded-full" />
+              </span>
+              {profile.availability.label}
+            </span>
+          )
+        }
+      </div>
+
+      <p class="eyebrow mb-3">{profile.headline} · {profile.location}</p>
+      <h1 class="text-[2.4375rem] leading-[1.08] font-semibold tracking-[-0.03em] md:text-[3.5rem]">
+        {profile.name}
+      </h1>
+      <p class="text-muted mt-5 max-w-[34rem] text-lg leading-relaxed md:text-xl">
+        {profile.tagline}
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#work" class="btn btn-primary">
+          View projects <Icon name="arrow-right" size={16} />
+        </a>
+        {
+          profile.resumeUrl ? (
+            <a href={profile.resumeUrl} class="btn btn-ghost" download>
+              <Icon name="download" size={16} /> Download résumé
+            </a>
+          ) : (
+            <a href={`mailto:${profile.email}`} class="btn btn-ghost">
+              <Icon name="mail" size={16} /> Get in touch
+            </a>
+          )
+        }
+      </div>
+
+      <ul class="text-muted mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {
+          socials.map(([key, url]) => (
+            <li>
+              <a href={url} class="hover:text-fg inline-flex items-center gap-1 py-1 no-underline" rel="me noopener" target="_blank">
+                {SOCIAL_LABELS[key] ?? key}
+                <Icon name="arrow-up-right" size={13} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="hidden md:block">
+      <HeroGraph />
+    </div>
+  </section>
+
+  <!-- SELECTED WORK -->
+  <section class="container-page py-12" aria-labelledby="work" id="work-section">
+    <SectionHeading eyebrow="01 · Selected work" title="Projects" id="work" href={projects.length > featured.length ? '/projects/' : undefined} />
+    {
+      featured.length > 0 ? (
+        <div class="grid gap-6 md:grid-cols-2">
+          {featured.map((p, i) => (
+            <ProjectCard project={p} index={i} eager={i < 2} />
+          ))}
+        </div>
+      ) : (
+        <div class="card text-muted p-8 text-center" data-reveal>
+          <p class="text-fg font-medium">Case studies are being written up.</p>
+          <p class="mt-2 text-sm">
+            In the meantime, my code is on{' '}
+            <a class="link" href={profile.socials.github} target="_blank" rel="noopener">GitHub</a> and models on{' '}
+            <a class="link" href={profile.socials.huggingface} target="_blank" rel="noopener">Hugging Face</a>.
+          </p>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section class="container-page py-12" aria-labelledby="capabilities">
+    <SectionHeading eyebrow="02 · Capabilities" title="What I work with" id="capabilities" />
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        profile.skills.map((group, i) => (
+          <div class="card p-5" data-reveal style={`--reveal-delay:${(i % 3) * 60}ms`}>
+            <h3 class="mb-3 text-[0.9375rem] font-semibold">{group.group}</h3>
+            <ul class="flex flex-wrap gap-1.5">
+              {group.items.map((s) => (
+                <li class:list={['chip skill-chip', s.learning ? 'is-learning' : '!text-fg']}>
+                  {s.name}
+                  {s.learning && <span class="sr-only">(currently learning)</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <p class="text-muted mt-4 text-xs">
+      <span class="chip skill-chip is-learning !px-2 !py-0.5">dashed</span> = currently building with it.
+    </p>
+  </section>
+
+  <!-- CERTIFICATES -->
+  {
+    certs.length > 0 && (
+      <section class="container-page py-12" aria-labelledby="certificates">
+        <SectionHeading eyebrow="03 · Credentials" title="Certificates" id="certificates" href="/certificates/" />
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {certs.map((c) => (
+            <CertificateCard cert={c} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- WRITING -->
+  {
+    posts.length > 0 && (
+      <section class="container-page py-12" aria-labelledby="writing">
+        <SectionHeading eyebrow="04 · Writing" title="Latest posts" id="writing" href="/blog/" />
+        <ul>
+          {posts.map((p) => (
+            <PostItem {...p} />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <!-- CONTACT -->
+  <section class="container-page py-16" aria-labelledby="contact">
+    <div class="card relative overflow-hidden p-8 md:p-12" data-reveal>
+      <div class="contact-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="relative max-w-xl">
+        <p class="eyebrow mb-3">Contact</p>
+        <h2 id="contact" class="text-[1.5625rem] md:text-[1.9375rem]">Let's build something measurable.</h2>
+        <p class="text-muted mt-3">
+          Open to AI/ML engineering roles — remote, on-site, or relocation. The fastest way to reach me is email.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href={`mailto:${profile.email}`} class="btn btn-primary">
+            <Icon name="mail" size={16} />
+            {profile.email}
+          </a>
+          {
+            profile.socials.linkedin && (
+              <a href={profile.socials.linkedin} class="btn btn-ghost" target="_blank" rel="noopener">
+                LinkedIn <Icon name="arrow-up-right" size={15} />
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .skill-chip {
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .skill-chip.is-learning {
+    border-style: dashed;
+    background: transparent;
+  }
+  .contact-grid {
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(to left, #000, transparent 60%);
+    -webkit-mask-image: linear-gradient(to left, #000, transparent 60%);
+  }
+</style>

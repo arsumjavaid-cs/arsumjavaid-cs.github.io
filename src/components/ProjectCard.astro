@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { STATUS_LABELS, formatMetric } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index?: number;
+  eager?: boolean;
+}
+const { project, index = 0, eager = false } = Astro.props;
+const { data, id } = project;
+const href = `/projects/${id}/`;
+const cardMetrics = data.metrics.filter((m) => m.showOnCard).slice(0, 2);
+const hasDemo = Boolean(data.demo || data.links.live);
+---
+
+<article
+  class="card project-card group relative flex flex-col overflow-hidden"
+  data-reveal
+  style={`--reveal-delay:${Math.min(index, 3) * 60}ms`}
+>
+  <div class="bg-surface-2 border-line relative aspect-[16/9] overflow-hidden border-b">
+    {
+      data.cover ? (
+        <Image
+          src={data.cover}
+          alt={data.coverAlt}
+          widths={[480, 720, 960]}
+          sizes="(min-width: 768px) 540px, 100vw"
+          class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+          loading={eager ? 'eager' : 'lazy'}
+          style={`view-transition-name: cover-${id}`}
+        />
+      ) : (
+        <div class="cover-fallback size-full" style={`view-transition-name: cover-${id}`} aria-hidden="true">
+          <span class="metric text-muted">{data.title.slice(0, 1)}</span>
+        </div>
+      )
+    }
+    <div class="absolute top-3 left-3 flex gap-2">
+      <span class="chip !bg-surface/90 backdrop-blur-sm">
+        <span
+          class:list={[
+            'size-1.5 rounded-full',
+            data.status === 'production' || data.status === 'demo' ? 'bg-success' : 'bg-[var(--chart-baseline)]',
+          ]}
+          aria-hidden="true"></span>
+        {STATUS_LABELS[data.status]}
+      </span>
+      {data.placeholder && <span class="chip !bg-surface/90 backdrop-blur-sm">Sample</span>}
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-3 p-5">
+    <h3 class="text-[1.1875rem] font-semibold">
+      <a href={href} class="card-link no-underline">
+        {data.title}
+      </a>
+    </h3>
+    <p class="text-muted text-[0.9375rem] leading-relaxed">{data.summary}</p>
+
+    {
+      cardMetrics.length > 0 && (
+        <dl class="metric text-fg flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          {cardMetrics.map((m) => (
+            <div class="flex items-baseline gap-1.5">
+              <dt class="text-muted">{m.label}</dt>
+              <dd class="text-accent font-semibold">{formatMetric(m.value, m.unit)}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-2">
+      {data.tags.slice(0, 4).map((t) => <span class="chip">{t}</span>)}
+      {
+        hasDemo && (
+          <span class="text-accent metric ml-auto inline-flex items-center gap-1 text-xs">
+            <Icon name="play" size={12} /> demo
+          </span>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+  }
+  .project-card:hover {
+    border-color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  /* Whole card is clickable; the real link stays in the heading for a11y */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .project-card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .cover-fallback {
+    display: grid;
+    place-items: center;
+    font-size: 3rem;
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+</style>

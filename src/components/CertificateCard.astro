@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  cert: CollectionEntry<'certificates'>;
+  compact?: boolean;
+}
+const { cert, compact = false } = Astro.props;
+const { data } = cert;
+---
+
+<article class="card cert-card flex h-full flex-col overflow-hidden" data-reveal>
+  {
+    !compact && data.image && (
+      <div class="bg-surface-2 border-line aspect-[4/3] overflow-hidden border-b">
+        <Image src={data.image} alt={`${data.title} certificate`} widths={[400, 640]} sizes="(min-width: 768px) 340px, 100vw" class="size-full object-cover" />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col gap-2 p-5">
+    <div class="text-accent flex items-center gap-2">
+      <Icon name="award" size={18} />
+      <span class="metric text-muted text-xs">{formatDate(data.issueDate)}</span>
+    </div>
+    <h3 class="text-base leading-snug font-semibold">{data.title}</h3>
+    <p class="text-muted text-sm">{data.issuer}</p>
+    {
+      !compact && data.skills.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {data.skills.slice(0, 4).map((s) => <span class="chip">{s}</span>)}
+        </div>
+      )
+    }
+    {
+      data.credentialUrl && (
+        <a href={data.credentialUrl} target="_blank" rel="noopener" class="link mt-auto inline-flex items-center gap-1 pt-2 text-sm">
+          Verify credential <Icon name="arrow-up-right" size={14} />
+          <span class="sr-only">for {data.title}</span>
+        </a>
+      )
+    }
+  </div>
+</article>

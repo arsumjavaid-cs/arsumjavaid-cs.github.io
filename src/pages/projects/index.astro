@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects, getProfile } from '../../lib/site';
+
+const projects = await getProjects();
+const profile = await getProfile();
+const tags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
+---
+
+<BaseLayout title="Projects" description={`Case studies and AI/ML projects by ${profile.name}: LLM systems, RAG, fine-tuning, evals and inference.`}>
+  <section class="container-page pt-14 pb-8 md:pt-20">
+    <p class="eyebrow mb-3">Work</p>
+    <h1 class="text-[2.4375rem] font-semibold md:text-[3rem]">Projects</h1>
+    <p class="text-muted mt-4 max-w-2xl text-lg">
+      Each project is written up as a case study: the problem, the approach, how it was evaluated, and what broke along the way.
+    </p>
+
+    {
+      tags.length > 1 && (
+        <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects by tag">
+          <button type="button" class="filter chip cursor-pointer" aria-pressed="true" data-filter="all">All</button>
+          {tags.map((t) => (
+            <button type="button" class="filter chip cursor-pointer" aria-pressed="false" data-filter={t}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="container-page pb-12">
+    {
+      projects.length > 0 ? (
+        <ul class="grid gap-6 md:grid-cols-2" data-project-grid>
+          {projects.map((p, i) => (
+            <li data-tags={p.data.tags.join('|')}>
+              <ProjectCard project={p} index={i} eager={i < 2} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="card text-muted p-8 text-center">
+          <p class="text-fg font-medium">Case studies are on the way.</p>
+          <p class="mt-2 text-sm">
+            Meanwhile, see my code on <a class="link" href={profile.socials.github} target="_blank" rel="noopener">GitHub</a>.
+          </p>
+        </div>
+      )
+    }
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .filter:hover {
+    color: var(--text);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-project-grid] > li');
+  const status = document.querySelector('[data-filter-status]');
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      items.forEach((li) => {
+        const match = f === 'all' || (li.dataset.tags ?? '').split('|').includes(f);
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      if (status) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+    }),
+  );
+</script>

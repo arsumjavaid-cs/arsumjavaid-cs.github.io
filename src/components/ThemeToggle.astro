@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  class="theme-toggle text-muted hover:text-fg hover:bg-surface-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-md transition-colors"
+  aria-label="Switch to dark theme"
+  title="Toggle theme"
+  data-theme-toggle
+>
+  <span class="icon-sun"><Icon name="sun" size={18} /></span>
+  <span class="icon-moon"><Icon name="moon" size={18} /></span>
+</button>
+
+<style>
+  .icon-sun,
+  .icon-moon {
+    display: inline-flex;
+    transition: transform 250ms ease, opacity 200ms ease;
+  }
+  .theme-toggle {
+    position: relative;
+  }
+  .icon-moon {
+    position: absolute;
+  }
+  :global([data-theme='light']) .icon-sun,
+  :global([data-theme='dark']) .icon-moon {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const metaThemes = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  const sync = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+      b.setAttribute('aria-label', `Switch to ${next} theme`);
+    });
+    const color = root.dataset.theme === 'dark' ? '#0b1120' : '#f8fafc';
+    metaThemes.forEach((m) => (m.content = color));
+  };
+  sync();
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('theme', root.dataset.theme);
+      } catch {}
+      sync();
+    }),
+  );
+  // Follow OS changes only when the visitor hasn't picked a theme
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch {}
+    if (!saved) {
+      root.dataset.theme = e.matches ? 'dark' : 'light';
+      sync();
+    }
+  });
+</script>

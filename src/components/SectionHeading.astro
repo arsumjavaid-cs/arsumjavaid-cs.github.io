@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  id?: string;
+  href?: string;
+  linkLabel?: string;
+}
+const { eyebrow, title, id, href, linkLabel = 'View all' } = Astro.props;
+---
+
+<div class="mb-8 flex items-end justify-between gap-4" data-reveal>
+  <div>
+    <p class="eyebrow mb-2">{eyebrow}</p>
+    <h2 id={id} class="text-[1.5625rem] md:text-[1.9375rem]">{title}</h2>
+  </div>
+  {
+    href && (
+      <a href={href} class="text-muted hover:text-fg inline-flex shrink-0 items-center gap-1.5 py-2 text-sm no-underline">
+        {linkLabel}
+        <Icon name="arrow-right" size={15} />
+      </a>
+    )
+  }
+</div>

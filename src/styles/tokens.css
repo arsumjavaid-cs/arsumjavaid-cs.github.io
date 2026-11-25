@@ -1,0 +1,44 @@
+/*
+ * Design tokens — single source of truth for both themes.
+ * Components only ever reference these variables (never raw hex),
+ * so switching theme can't leave a stray hard-coded colour behind.
+ * Contrast pairs are verified by tests/a11y.spec.ts (axe, WCAG AA).
+ */
+:root,
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #ccebe7;
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --grid-dot: #cbd5e1;
+  --chart-baseline: #94a3b8;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
+  --header-bg: rgb(248 250 252 / 0.8);
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1a2234;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border: #1f2a3d;
+  --accent: #5fbfb3;
+  --accent-hover: #7fd0c6;
+  --accent-soft: #12302e;
+  --on-accent: #06201d;
+  --success: #4ade80;
+  --danger: #f87171;
+  --grid-dot: #26324a;
+  --chart-baseline: #475569;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --header-bg: rgb(11 17 32 / 0.75);
+}

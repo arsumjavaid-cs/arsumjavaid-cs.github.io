@@ -1,0 +1,214 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import MetricBars from '../../components/MetricBars.astro';
+import DemoEmbed from '../../components/DemoEmbed.astro';
+import { getProjects, getProfile, STATUS_LABELS, formatDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content, headings } = await render(project);
+const profile = await getProfile();
+const toc = headings.filter((h) => h.depth === 2);
+
+const linkLabels: Record<string, string> = {
+  live: 'Live app',
+  github: 'Code',
+  huggingface: 'Hugging Face',
+  paper: 'Paper',
+  kaggle: 'Kaggle',
+  blog: 'Write-up',
+};
+const links = Object.entries(data.links).filter(([, v]) => Boolean(v)) as [string, string][];
+const og = data.cover ? (await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'png' })).src : undefined;
+
+const all = await getProjects();
+const idx = all.findIndex((p) => p.id === project.id);
+const next = all[(idx + 1) % all.length];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  ogImage={og}
+  ogType="article"
+  publishedTime={data.startDate}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: data.title,
+    description: data.summary,
+    author: { '@type': 'Person', name: profile.name },
+    dateCreated: data.startDate.toISOString(),
+    keywords: data.tags.join(', '),
+  }}
+>
+  <article>
+    <header class="container-page pt-10 md:pt-14">
+      <a href="/projects/" class="text-muted hover:text-fg mb-8 inline-flex items-center gap-1.5 py-2 text-sm no-underline">
+        <Icon name="arrow-left" size={15} /> All projects
+      </a>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="chip !text-fg">
+          <span
+            class:list={[
+              'size-1.5 rounded-full',
+              data.status === 'production' || data.status === 'demo' ? 'bg-success' : 'bg-[var(--chart-baseline)]',
+            ]}
+            aria-hidden="true"></span>
+          {STATUS_LABELS[data.status]}
+        </span>
+        <span class="chip">{data.role}</span>
+        <span class="chip">
+          {formatDate(data.startDate)}{data.endDate ? ` – ${formatDate(data.endDate)}` : ' – present'}
+        </span>
+        {data.placeholder && <span class="chip !text-danger">Sample — replace me</span>}
+      </div>
+      <h1 class="mt-5 max-w-4xl text-[2.25rem] leading-[1.1] font-semibold md:text-[3rem]">{data.title}</h1>
+      <p class="text-muted mt-4 max-w-3xl text-lg leading-relaxed">{data.summary}</p>
+
+      {
+        links.length > 0 && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            {links.map(([k, url], i) => (
+              <a href={url} target="_blank" rel="noopener" class:list={['btn', i === 0 ? 'btn-primary' : 'btn-ghost']}>
+                {k === 'github' && <Icon name="code" size={16} />}
+                {linkLabels[k] ?? k}
+                <Icon name="arrow-up-right" size={15} />
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        data.stack.length > 0 && (
+          <div class="mt-6 flex flex-wrap items-center gap-2">
+            <span class="eyebrow mr-1">Stack</span>
+            {data.stack.map((s) => <span class="chip">{s}</span>)}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="container-page mt-10">
+      {
+        data.cover ? (
+          <Image
+            src={data.cover}
+            alt={data.coverAlt}
+            widths={[720, 1120, 1600]}
+            sizes="(min-width: 1120px) 1056px, 100vw"
+            class="border-line aspect-[16/9] w-full rounded-lg border object-cover"
+            loading="eager"
+            fetchpriority="high"
+            style={`view-transition-name: cover-${project.id}`}
+          />
+        ) : (
+          <div class="cover-fallback border-line aspect-[21/6] w-full rounded-lg border" style={`view-transition-name: cover-${project.id}`} aria-hidden="true" />
+        )
+      }
+    </div>
+
+    <div class="container-page mt-12 grid gap-12 lg:grid-cols-[1fr_14rem]">
+      <div class="min-w-0">
+        {data.metrics.length > 0 && <MetricBars metrics={data.metrics} />}
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          data.gallery.length > 0 && (
+            <section class="mt-12" aria-label="Gallery">
+              <div class="grid gap-4 sm:grid-cols-2">
+                {data.gallery.map((g) => (
+                  <figure>
+                    <Image src={g.image} alt={g.alt} widths={[480, 720]} sizes="(min-width: 768px) 420px, 100vw" class="border-line w-full rounded-lg border" />
+                    {g.caption && <figcaption class="text-muted mt-2 text-sm">{g.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {data.demo && <DemoEmbed url={data.demo.url} title={data.demo.title} poster={data.demo.poster} height={data.demo.height} />}
+      </div>
+
+      {
+        toc.length > 2 && (
+          <aside class="hidden lg:block" aria-label="On this page">
+            <nav class="sticky top-24">
+              <p class="eyebrow mb-3">On this page</p>
+              <ul class="border-line space-y-1 border-l text-sm">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="toc-link text-muted hover:text-fg -ml-px block border-l border-transparent py-1 pl-3 no-underline" data-toc={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      next && next.id !== project.id && (
+        <nav class="container-page mt-20" aria-label="Next project">
+          <a href={`/projects/${next.id}/`} class="card group flex items-center justify-between gap-4 p-6 no-underline">
+            <div>
+              <p class="eyebrow mb-1">Next project</p>
+              <p class="text-lg font-semibold">{next.data.title}</p>
+            </div>
+            <Icon name="arrow-right" size={20} class="text-muted group-hover:text-accent transition-transform group-hover:translate-x-1" />
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .cover-fallback {
+    background-color: var(--surface-2);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .toc-link[aria-current='true'] {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+</style>
+
+<script>
+  // Highlight the section currently in view in the table of contents
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc]');
+  if (links.length && 'IntersectionObserver' in window) {
+    const map = new Map([...links].map((a) => [a.dataset.toc!, a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            links.forEach((l) => l.removeAttribute('aria-current'));
+            map.get(e.target.id)?.setAttribute('aria-current', 'true');
+          }
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    map.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+</script>

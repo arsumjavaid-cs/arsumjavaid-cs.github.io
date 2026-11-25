@@ -1,0 +1,234 @@
+# Owner dashboard (Sveltia CMS) — https://github.com/sveltia/sveltia-cms
+# Saving here commits to GitHub; GitHub Actions then rebuilds and redeploys the site (~1–2 min).
+# Field names must match src/content.config.ts.
+
+backend:
+  name: github
+  repo: arsumjavaid-cs/arsumjavaid-cs.github.io
+  branch: main
+  commit_messages:
+    create: 'content: add {{collection}} “{{slug}}”'
+    update: 'content: update {{collection}} “{{slug}}”'
+    delete: 'content: delete {{collection}} “{{slug}}”'
+    uploadMedia: 'media: upload “{{path}}”'
+    deleteMedia: 'media: delete “{{path}}”'
+
+site_url: https://arsumjavaid-cs.github.io
+display_url: https://arsumjavaid-cs.github.io
+logo_url: /favicon.svg
+
+media_folder: public/uploads
+public_folder: /uploads
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ───────────────────────── PROJECTS ─────────────────────────
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: Case studies shown on the home page and /projects. Untick “Draft” to publish.
+    folder: src/content/projects
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    media_folder: /src/assets/projects
+    public_folder: ../../assets/projects
+    summary: '{{title}} — {{status}}{{draft | ternary(" (draft)", "")}}'
+    sortable_fields: [order, title, startDate]
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+      - { label: Featured, field: featured, pattern: true }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: One-line summary, widget: text, hint: 'Shown on the card. Max ~220 characters.' }
+      - name: status
+        label: Status
+        widget: select
+        default: in-progress
+        options:
+          - { label: In production, value: production }
+          - { label: Live demo, value: demo }
+          - { label: Research, value: research }
+          - { label: In progress, value: in-progress }
+      - { name: role, label: Your role, widget: string, default: Solo engineer }
+      - { name: startDate, label: Start date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: endDate, label: End date, widget: datetime, time_format: false, format: YYYY-MM-DD, required: false, hint: 'Leave empty for “present”.' }
+      - { name: draft, label: Draft (hidden from the live site), widget: boolean, default: true }
+      - { name: featured, label: Featured on home page, widget: boolean, default: false }
+      - { name: order, label: Sort order, widget: number, value_type: int, default: 100, hint: 'Lower numbers appear first.' }
+      - { name: placeholder, label: Sample content, widget: boolean, default: false, hint: 'Shows a “Sample” badge. Untick for real projects.' }
+      - { name: cover, label: Cover image, widget: image, required: false, hint: '16:9 works best (e.g. 1600×900).' }
+      - { name: coverAlt, label: Cover image description (alt text), widget: string, required: false }
+      - name: gallery
+        label: Gallery
+        widget: list
+        required: false
+        fields:
+          - { name: image, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - { name: tags, label: Tags, widget: list, required: false, hint: 'Short labels, e.g. RAG, Evals, vLLM' }
+      - { name: stack, label: Tech stack, widget: list, required: false }
+      - name: links
+        label: Links
+        widget: object
+        required: false
+        fields:
+          - { name: live, label: Live app URL, widget: string, required: false }
+          - { name: github, label: GitHub repo URL, widget: string, required: false }
+          - { name: huggingface, label: Hugging Face URL, widget: string, required: false }
+          - { name: paper, label: Paper / arXiv URL, widget: string, required: false }
+          - { name: kaggle, label: Kaggle URL, widget: string, required: false }
+          - { name: blog, label: Write-up URL, widget: string, required: false }
+      - name: demo
+        label: Live demo (click-to-load embed)
+        widget: object
+        required: false
+        collapsed: true
+        hint: 'Paste a Hugging Face Space URL like https://huggingface.co/spaces/you/app'
+        fields:
+          - { name: url, label: Demo URL, widget: string }
+          - { name: title, label: Demo title, widget: string, default: Live demo }
+          - { name: poster, label: Preview screenshot, widget: image, required: false }
+          - { name: height, label: Height (px), widget: number, value_type: int, default: 640 }
+      - name: metrics
+        label: Metrics
+        widget: list
+        required: false
+        summary: '{{label}}: {{value}}{{unit}}'
+        hint: 'Add a baseline to draw a comparison chart.'
+        fields:
+          - { name: label, label: Metric name, widget: string, hint: 'e.g. F1, p99 latency, pass@1' }
+          - { name: value, label: Your result, widget: number, value_type: float }
+          - { name: unit, label: Unit, widget: string, required: false, hint: 'e.g. %, ms, ×, GB' }
+          - { name: baseline, label: Baseline value, widget: number, value_type: float, required: false }
+          - { name: baselineLabel, label: Baseline name, widget: string, required: false, default: Baseline }
+          - { name: higherIsBetter, label: Higher is better, widget: boolean, default: true }
+          - { name: showOnCard, label: Show on project card, widget: boolean, default: false }
+      - name: body
+        label: Case study
+        widget: markdown
+        hint: 'Suggested sections: Problem · Approach · Architecture · Evals · Trade-offs and failure modes · What I’d do next'
+        default: |
+          ## Problem
+
+          ## Approach
+
+          ## Architecture
+
+          ## Evals
+
+          ## Trade-offs and failure modes
+
+          ## What I'd do next
+
+  # ───────────────────────── BLOG ─────────────────────────
+  - name: blog
+    label: Blog
+    label_singular: Post
+    folder: src/content/blog
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    media_folder: /src/assets/blog
+    public_folder: ../../assets/blog
+    summary: '{{title}}{{draft | ternary(" (draft)", "")}}'
+    sortable_fields: [pubDate, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text, hint: 'Shown in lists and search results. Max ~220 characters.' }
+      - { name: pubDate, label: Publish date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: updatedDate, label: Updated date, widget: datetime, time_format: false, format: YYYY-MM-DD, required: false }
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - { name: coverAlt, label: Cover alt text, widget: string, required: false }
+      - { name: body, label: Body, widget: markdown }
+
+  # ───────────────────────── CERTIFICATES ─────────────────────────
+  - name: certificates
+    label: Certificates
+    label_singular: Certificate
+    folder: src/content/certificates
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    media_folder: /src/assets/certificates
+    public_folder: ../../assets/certificates
+    summary: '{{title}} — {{issuer}}'
+    sortable_fields: [issueDate, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: issuer, label: Issuer, widget: string }
+      - { name: issueDate, label: Issue date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: credentialUrl, label: Verification URL, widget: string, required: false }
+      - { name: credentialId, label: Credential ID, widget: string, required: false }
+      - { name: image, label: Certificate image, widget: image, required: false }
+      - { name: skills, label: Skills, widget: list, required: false }
+      - { name: featured, label: Featured, widget: boolean, default: false }
+      - { name: draft, label: Draft, widget: boolean, default: false }
+
+  # ───────────────────────── PROFILE & RÉSUMÉ ─────────────────────────
+  - name: settings
+    label: Profile & Résumé
+    editor:
+      preview: false
+    files:
+      - name: profile
+        label: Profile, links, skills & résumé
+        file: src/content/profile.json
+        format: json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: headline, label: Headline, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: location, label: Location, widget: string }
+          - name: availability
+            label: Availability badge
+            widget: object
+            fields:
+              - { name: open, label: Show “open to roles” badge, widget: boolean }
+              - { name: label, label: Badge text, widget: string }
+          - { name: email, label: Public email, widget: string }
+          - name: resumeUrl
+            label: Résumé PDF
+            widget: file
+            required: false
+            media_folder: /public/resume
+            public_folder: /resume
+            hint: 'Upload your PDF. The download buttons appear automatically once this is set.'
+          - { name: about, label: About text, widget: text, hint: 'Separate paragraphs with a blank line.' }
+          - name: socials
+            label: Social links
+            widget: object
+            fields:
+              - { name: github, label: GitHub, widget: string, required: false }
+              - { name: huggingface, label: Hugging Face, widget: string, required: false }
+              - { name: kaggle, label: Kaggle, widget: string, required: false }
+              - { name: linkedin, label: LinkedIn, widget: string, required: false }
+              - { name: medium, label: Medium, widget: string, required: false }
+              - { name: x, label: X / Twitter, widget: string, required: false }
+              - { name: scholar, label: Google Scholar, widget: string, required: false }
+          - { name: mediumFeed, label: Medium RSS feed, widget: string, required: false, hint: 'Your Medium posts are listed on the blog automatically.' }
+          - name: skills
+            label: Skills
+            widget: list
+            summary: '{{group}}'
+            fields:
+              - { name: group, label: Group, widget: string }
+              - name: items
+                label: Items
+                widget: list
+                summary: '{{name}}{{learning | ternary(" (learning)", "")}}'
+                fields:
+                  - { name: name, label: Skill, widget: string }
+                  - { name: learning, label: Currently learning, widget: boolean, default: false }

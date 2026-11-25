@@ -1,0 +1,32 @@
+---
+title: "Low-latency Inference Service"
+summary: "SAMPLE — replace me. Serving an open model behind a FastAPI gateway with batching and quantization; load-tested for p50/p99 latency and cost per 1K tokens."
+status: demo
+role: Solo engineer
+startDate: 2026-08-01
+featured: false
+order: 3
+draft: true
+placeholder: true
+tags: ["Inference", "vLLM", "Quantization"]
+stack: ["vLLM", "FastAPI", "Docker", "Locust"]
+links:
+  github: "https://github.com/arsumjavaid-cs"
+demo:
+  url: "https://huggingface.co/spaces/gradio/hello_world"
+  title: "Sample Gradio demo"
+  height: 520
+metrics:
+  - { label: "Throughput", value: 3.1, unit: "×", baseline: 1, baselineLabel: "HF generate()", higherIsBetter: true, showOnCard: true }
+  - { label: "p99 latency", value: 410, unit: "ms", baseline: 1250, higherIsBetter: false }
+---
+
+> **This is a sample project** (draft, visible only locally). The demo below is a public Gradio example Space; point it at your own Space from `/admin`.
+
+## Problem
+
+## Approach
+
+## Evals
+
+## Trade-offs and failure modes

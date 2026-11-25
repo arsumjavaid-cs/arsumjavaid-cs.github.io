@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, getProfile, readingTime } from '../../lib/site';
+import { getMediumPosts } from '../../lib/medium';
+
+const profile = await getProfile();
+const local = (await getPosts()).map((p) => ({
+  title: p.data.title,
+  href: `/blog/${p.id}/`,
+  date: p.data.pubDate,
+  description: p.data.description,
+  minutes: readingTime(p.body),
+  external: undefined as string | undefined,
+}));
+const medium = (await getMediumPosts(profile.mediumFeed, 20)).map((p) => ({
+  title: p.title,
+  href: p.url,
+  date: p.pubDate,
+  description: undefined,
+  minutes: undefined,
+  external: p.source as string | undefined,
+}));
+const posts = [...local, ...medium].sort((a, b) => +b.date - +a.date);
+---
+
+<BaseLayout title="Blog" description={`Technical writing by ${profile.name} on LLM systems, evaluation, retrieval and ML engineering.`}>
+  <section class="container-page pt-14 pb-8 md:pt-20">
+    <p class="eyebrow mb-3">Writing</p>
+    <h1 class="text-[2.4375rem] font-semibold md:text-[3rem]">Blog</h1>
+    <p class="text-muted mt-4 max-w-2xl text-lg">
+      Notes and deep dives on building, evaluating and shipping ML systems.
+    </p>
+    <a href="/rss.xml" class="link mt-4 inline-flex items-center gap-1.5 text-sm">
+      <Icon name="rss" size={15} /> Subscribe via RSS
+    </a>
+  </section>
+  <section class="container-page max-w-4xl pb-12">
+    {
+      posts.length > 0 ? (
+        <ul>
+          {posts.map((p) => (
+            <PostItem {...p} />
+          ))}
+        </ul>
+      ) : (
+        <div class="card text-muted p-8 text-center">
+          <p class="text-fg font-medium">First posts are in the works.</p>
+          {profile.socials.medium && (
+            <p class="mt-2 text-sm">
+              Follow along on{' '}
+              <a class="link" href={profile.socials.medium} target="_blank" rel="noopener">
+                Medium
+              </a>
+              .
+            </p>
+          )}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

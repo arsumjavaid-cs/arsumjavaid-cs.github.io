@@ -1,0 +1,47 @@
+---
+title: "Grounded RAG Assistant with an Eval Harness"
+summary: "SAMPLE — replace me. A retrieval-augmented assistant over technical docs, with a reproducible eval suite for faithfulness, answer quality and latency."
+status: in-progress
+role: Solo engineer
+startDate: 2026-10-01
+featured: true
+order: 1
+draft: true
+placeholder: true
+tags: ["RAG", "Evals", "FastAPI"]
+stack: ["Python", "FastAPI", "sentence-transformers", "Qdrant", "Docker"]
+links:
+  github: "https://github.com/arsumjavaid-cs"
+metrics:
+  - { label: "Answer F1", value: 0.82, baseline: 0.64, baselineLabel: "BM25 only", higherIsBetter: true, showOnCard: true }
+  - { label: "Faithfulness", value: 91, unit: "%", baseline: 74, higherIsBetter: true, showOnCard: false }
+  - { label: "p95 latency", value: 840, unit: "ms", baseline: 1900, higherIsBetter: false, showOnCard: true }
+---
+
+> **This is a sample project.** It is a draft, so it only appears when you run the site locally. Replace the text and numbers with your real work from the dashboard at `/admin`, then untick **Draft** to publish it.
+
+## Problem
+
+What problem were you solving, for whom, and why did the obvious approach fall short? One short paragraph.
+
+## Approach
+
+- Data: what you indexed, how much, and how you cleaned and chunked it.
+- Retrieval: embedding model, hybrid search, reranking.
+- Generation: model, prompting, guardrails.
+
+## Architecture
+
+Describe the request path end to end. You can add a diagram image to the project's gallery and reference it here.
+
+## Evals
+
+How you measured quality: the test set, metrics, and how you avoided fooling yourself. The chart below is generated from the **metrics** fields.
+
+## Trade-offs and failure modes
+
+The most interesting part for interviewers: what broke, what you measured, and what you changed.
+
+## What I'd do next
+
+Two or three concrete next steps.
