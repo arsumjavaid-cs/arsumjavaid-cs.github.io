@@ -30,17 +30,21 @@ jobs:
 
   visual:
     runs-on: ubuntu-latest
-    # Only compares once baselines have been committed (see tests/visual.spec.ts)
-    if: ${{ hashFiles('tests/visual.spec.ts-snapshots/**') != '' }}
+    # Only compares once baselines have been committed (see tests/visual.spec.ts).
+    # hashFiles() is not allowed in a job-level `if`, so the check is a step.
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - id: baselines
+        run: |
+          if ls tests/visual.spec.ts-snapshots/* >/dev/null 2>&1; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No visual baselines yet; skipping."; fi
+      - if: steps.baselines.outputs.present == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test visual
+      - if: steps.baselines.outputs.present == 'true'
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - if: steps.baselines.outputs.present == 'true'
+        run: npx playwright test visual
         env:
           VISUAL: '1'
